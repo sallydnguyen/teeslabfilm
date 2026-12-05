@@ -7006,6 +7006,7 @@
         box-sizing: border-box; border-width: 1px; border-radius: 10px; align-self: stretch;
       }
     }
+    .pwa-install-banner { width: max-content; }
 </style>
 </head>
 <body>
@@ -22106,7 +22107,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261206-0033';
+  const APP_BUILD = '20261206-0445';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -22947,6 +22948,7 @@
     document.getElementById('btnLabMenu')?.setAttribute('aria-expanded', 'false');
     syncProUI();
     applyAppLang(getAppLang());
+    document.getElementById('pwaInstallBanner')?.classList.remove('visible');
     settingsBackdrop?.classList.add('open');
   }
 
