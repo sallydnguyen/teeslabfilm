@@ -57,7 +57,7 @@ Mã cũ (định dạng `TLAB-PRO-XXXX-XXXX`, kiểm tra bằng công thức tro
 ## Quy trình bán hàng hằng ngày
 
 1. Khách chuyển khoản qua VietQR rồi gửi ảnh bill (Telegram).
-2. Mở `https://sallydnguyen.github.io/teelabfilm/admin.html`, nhập địa chỉ máy chủ và `ADMIN_TOKEN`.
+2. Mở `https://sallydnguyen.github.io/teeslabfilm/admin.html`, nhập địa chỉ máy chủ và `ADMIN_TOKEN`.
 3. Tạo mã (PRO / ROLL / FEAT), ghi chú tên khách hoặc mã đơn, sao chép mã gửi khách.
 4. Khách mở app, nhập mã. Khách đổi điện thoại: dùng "Hủy kích hoạt" trên máy cũ, hoặc bạn bấm "Reset thiết bị" trong `admin.html`.
 
