@@ -22106,7 +22106,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261205-1932';
+  const APP_BUILD = '20261206-0018';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -22185,6 +22185,7 @@
     if (btnNativePwaInstall) {
       btnNativePwaInstall.style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
     }
+    pwaBanner?.classList.remove('visible');
     pwaSheetBackdrop?.classList.add('open');
   }
 
