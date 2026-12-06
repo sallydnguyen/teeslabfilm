@@ -1574,6 +1574,21 @@
       font-size: 11px;
       outline: none;
     }
+    /* ---- Preset system (saved combos) ---- */
+    .preset-card { flex-shrink: 0; position: relative; width: 176px; height: 50px; border-radius: 12px; overflow: hidden; background: #12151c; border: 1px solid #2a303c; display: inline-flex; flex-direction: row; align-items: stretch; }
+    .preset-card .preset-hit { all: unset; cursor: pointer; display: flex; flex-direction: row; width: 100%; min-width: 0; }
+    .preset-card .preset-cover { flex: 0 0 50px; height: 100%; background: linear-gradient(135deg, #1c2330, #0d1016) center / cover no-repeat; }
+    .preset-card .preset-info { padding: 5px 24px 4px 8px; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
+    .preset-card .preset-name { font-size: 11.5px; font-weight: 700; color: var(--cyan-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preset-card .preset-sub { font-size: 9px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preset-card .preset-cat { position: absolute; left: 3px; bottom: 3px; padding: 0 5px; border-radius: 7px; font-size: 8px; color: #fff; background: rgba(6,8,12,.7); }
+    .preset-card .btn-del { position: absolute; right: 4px; top: 4px; width: 18px; height: 18px; border-radius: 9px; border: 0; background: rgba(6,8,12,.66); color: var(--danger); font-weight: 700; line-height: 1; cursor: pointer; }
+    .preset-catchip { flex-shrink: 0; align-self: center; }
+    .preset-save-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 6px; }
+    .preset-save-cover { width: 100%; aspect-ratio: 3 / 2; border-radius: 12px; background: #0b0d12 center / cover no-repeat; border: 1px solid rgba(255,255,255,.12); }
+    .preset-save-body input { width: 100%; background: #12151c; border: 1px solid var(--border); color: var(--text-primary); border-radius: 9px; padding: 9px 10px; font-size: 14px; outline: none; }
+    .preset-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-summary { font-size: 11px; opacity: .72; line-height: 1.5; }
     .recipe-chip {
       flex-shrink: 0;
       display: inline-flex;
@@ -7965,6 +7980,23 @@
       </div>
     </div>
 
+    <!-- BOTTOM SHEET: SAVE PRESET -->
+    <div class="sheet-backdrop" id="presetSaveBackdrop">
+      <div class="sheet-card">
+        <div class="sheet-head">
+          <span>💾 Save preset</span>
+          <button class="btn-pill btn-ghost" id="btnClosePresetSave" type="button" style="height:26px;">✕</button>
+        </div>
+        <div class="preset-save-body">
+          <div class="preset-save-cover" id="presetSaveCover"></div>
+          <input id="presetNameInput" type="text" maxlength="60" placeholder="Preset name (e.g. Tokyo Street)" />
+          <div class="preset-cats" id="presetCats"></div>
+          <div class="preset-summary" id="presetSummary"></div>
+          <button class="btn-pill btn-cyan" id="btnConfirmPresetSave" type="button" style="width:100%;height:38px;justify-content:center;font-size:13px;border-radius:10px;">Save preset</button>
+        </div>
+      </div>
+    </div>
+
     <!-- BOTTOM SHEET: ADD PHOTO & SAMPLE SCENES -->
     <div class="sheet-backdrop" id="sampleSheetBackdrop">
       <div class="sheet-card">
@@ -10777,7 +10809,7 @@
         const fId = migrateFocalId(mId, r.lensId);
         const mode = VIEWFINDER_MODES.find(m => m.id === mId) || VIEWFINDER_MODES[0];
         const film = FILM_STOCKS.find(f => f.id === r.filmId) || FILM_STOCKS[0];
-        return { ...r, bodyId: mId, lensId: fId, name: `${mode.name} • ${fId} • ${film.name}` };
+        return { ...r, bodyId: mId, lensId: fId, name: r.name || `${mode.name} • ${fId} • ${film.name}` };
       });
     }
   } catch (e) {}
@@ -13999,18 +14031,34 @@
     renderLabPanelUI();
   }
 
+  let presetCatFilter = 'all';
   function renderSavedRecipesList() {
     const list = document.getElementById('recipeList');
     if (!list) return;
     if (state.recipes.length === 0) {
-      list.innerHTML = `<span style="font-size:10.5px;color:var(--text-muted);">Tap "+ Save current combo" to bookmark your favorite setup</span>`;
+      list.innerHTML = `<span style="font-size:10.5px;color:var(--text-muted);">Tap "+ Save current combo" to save a preset: name, category, cover and all settings</span>`;
       return;
     }
     list.innerHTML = '';
+    const usedCats = [...new Set(state.recipes.map(r => r.category).filter(Boolean))];
+    if (presetCatFilter !== 'all' && !usedCats.includes(presetCatFilter)) presetCatFilter = 'all';
+    if (usedCats.length) {
+      ['all', ...usedCats].forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'filter-chip preset-catchip' + (presetCatFilter === c ? ' active' : '');
+        b.textContent = c === 'all' ? 'All' : c;
+        b.addEventListener('click', () => { presetCatFilter = c; renderSavedRecipesList(); });
+        list.appendChild(b);
+      });
+    }
     state.recipes.forEach((r, idx) => {
+      if (presetCatFilter !== 'all' && r.category !== presetCatFilter) return;
       const chip = document.createElement('div');
-      chip.className = 'recipe-chip';
-      chip.innerHTML = `<button class="btn-use" type="button" style="font-weight:700;color:var(--cyan-bright);">${escapeHtml(r.name)}</button><button class="btn-del" type="button" style="color:var(--danger);font-weight:700;">×</button>`;
+      chip.className = 'preset-card';
+      const pFilm = FILM_STOCKS.find(f => f.id === r.filmId);
+      const pMode = VIEWFINDER_MODES.find(m => m.id === migrateModeId(r.bodyId));
+      const coverStyle = r.cover ? `style="background-image:url('${r.cover}')"` : '';
+      chip.innerHTML = `<button class="btn-use preset-hit" type="button"><div class="preset-cover" ${coverStyle}></div><div class="preset-info"><span class="preset-name">${escapeHtml(r.name)}</span><span class="preset-sub">${escapeHtml([pFilm?.name, pMode?.name].filter(Boolean).join(' · '))}</span></div></button>${r.category ? `<span class="preset-cat">${escapeHtml(r.category)}</span>` : ''}<button class="btn-del" type="button" aria-label="Delete preset">×</button>`;
       chip.querySelector('.btn-use').addEventListener('click', () => {
         const mId = migrateModeId(r.bodyId);
         const fId = migrateFocalId(mId, r.lensId);
@@ -21507,14 +21555,91 @@
   document.getElementById('btnResetTweaks')?.addEventListener('click', resetAllLabTweaks);
 
   // Save current combo as a Recipe
-  document.getElementById('btnSaveRecipe').addEventListener('click', () => {
+  const PRESET_CATEGORIES = ['Street', 'Portrait', 'Travel', 'Night', 'Everyday', 'Custom'];
+  let presetDraftCover = '', presetDraftCat = 'Custom';
+  async function capturePresetCover() {
+    const W = 300, H = 200;
+    const toCover = src => {
+      const sw0 = src.videoWidth || src.width, sh0 = src.videoHeight || src.height;
+      const sc = Math.max(W / sw0, H / sh0), sw = W / sc, sh = H / sc;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      c.getContext('2d', { willReadFrequently: true }).drawImage(src, (sw0 - sw) / 2, (sh0 - sh) / 2, sw, sh, 0, 0, W, H);
+      return c;
+    };
+    try {
+      if (state.activeTab === 'darkroom') {
+        const pc = document.getElementById('previewCanvas');
+        if (pc && pc.width) return toCover(pc).toDataURL('image/jpeg', 0.72);
+      }
+      // Camera: the live canvas can't be read back reliably, so run the current film on a fresh video frame.
+      const v = document.getElementById('camVideo');
+      if (!v || !v.videoWidth) return '';
+      const raw = toCover(v);
+      const { phone, body, lens, film } = getSelectedGear();
+      const cfgLens = { ...lens, dofStrength: 0, mfDefocus: 0 };
+      const out = await processFilmImage(raw.getContext('2d').getImageData(0, 0, W, H), W, H, {
+        phone, body, lens: cfgLens, film,
+        strength: state.strength, exposureEV: state.exposure / 100, warmth: 0,
+        grainAmt: state.grain, halationAmt: film.halationBase, bloomAmt: cfgLens.bloomBase, vignetteAmt: cfgLens.vignetteBase,
+        leakType: state.leakType, leakAmt: state.leakAmt, frameType: 'none', frameSeed: 1, dateStampText: '', frameNumberStr: '', isDiptych: false, meteredCamera: false, flashBurst: false
+      }, { output: 'bitmap', coalesceKey: 'preset-cover' });
+      if (!out) return toCover(raw).toDataURL('image/jpeg', 0.72);
+      const img = out.bitmap || out.canvas;
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      out.bitmap?.close();
+      return c.toDataURL('image/jpeg', 0.72);
+    } catch (_) { return ''; }
+  }
+  function presetSummaryText() {
+    const { body, lens, film } = getSelectedGear();
+    const leak = state.leakType && state.leakType !== 'none' ? `${state.leakType} ${state.leakAmt}` : 'off';
+    const border = state.frameType && state.frameType !== 'none' ? state.frameType : 'none';
+    return `${body.name} · ${shortLensLabel(lens)} · ${film.name}\nStrength ${state.strength} · Exposure ${state.exposure} · Grain ${state.grain}\nLight leak ${leak} · Border ${border} · Date stamp ${state.dateStamp && state.dateStamp !== 'off' ? 'on' : 'off'}`;
+  }
+  function renderPresetCats() {
+    const box = document.getElementById('presetCats');
+    if (!box) return;
+    box.innerHTML = '';
+    PRESET_CATEGORIES.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'filter-chip' + (presetDraftCat === c ? ' active' : ''); b.textContent = c;
+      b.addEventListener('click', () => { presetDraftCat = c; renderPresetCats(); });
+      box.appendChild(b);
+    });
+  }
+  const presetSaveBackdrop = document.getElementById('presetSaveBackdrop');
+  function openPresetSave() {
+    const { body, lens, film } = getSelectedGear();
+    presetDraftCover = '';
+    presetDraftCat = 'Custom';
+    const cover = document.getElementById('presetSaveCover');
+    if (cover) { cover.style.backgroundImage = ''; cover.style.display = 'none'; }
+    capturePresetCover().then(url => {
+      presetDraftCover = url || '';
+      if (cover && url) { cover.style.backgroundImage = `url('${url}')`; cover.style.display = ''; }
+    });
+    const input = document.getElementById('presetNameInput');
+    if (input) input.value = '';
+    if (input) input.placeholder = `${body.name} • ${shortLensLabel(lens)} • ${film.name}`;
+    const sum = document.getElementById('presetSummary');
+    if (sum) sum.innerText = presetSummaryText();
+    renderPresetCats();
+    presetSaveBackdrop?.classList.add('open');
+    setTimeout(() => input?.focus(), 60);
+  }
+  function closePresetSave() { presetSaveBackdrop?.classList.remove('open'); }
+  document.getElementById('btnClosePresetSave')?.addEventListener('click', closePresetSave);
+  presetSaveBackdrop?.addEventListener('click', e => { if (e.target === presetSaveBackdrop) closePresetSave(); });
+  document.getElementById('btnSaveRecipe').addEventListener('click', openPresetSave);
+  document.getElementById('btnConfirmPresetSave')?.addEventListener('click', () => {
     const { body, lens, film } = getSelectedGear();
     const lensLabel = shortLensLabel(lens);
     const autoName = `${body.name} • ${lensLabel} • ${film.name}`;
-    let name = autoName;
-    try { const asked = window.prompt('Combo name', autoName); if (asked === null) return; name = (asked.trim() || autoName).slice(0, 60); } catch (_) {}
+    const typed = (document.getElementById('presetNameInput')?.value || '').trim();
+    const name = (typed || autoName).slice(0, 60);
     state.recipes.unshift({
-      name, phoneId: state.phoneId, bodyId: state.bodyId, lensId: state.lensId,
+      name, category: presetDraftCat, cover: presetDraftCover, created: Date.now(), phoneId: state.phoneId, bodyId: state.bodyId, lensId: state.lensId,
       lensFocalMm: state.lensFocalMm, lensAperture: state.lensAperture, zoomFocalMm: state.zoomFocalMm,
       focusMode: state.focusMode, focusPos: state.focusPos,
       filmId: state.filmId,
@@ -21523,10 +21648,12 @@
       leakType: state.leakType, leakAmt: state.leakAmt, frameType: state.frameType, dateStamp: state.dateStamp,
       camFlashOn: state.camFlashOn
     });
-    localStorage.setItem('tees_lab_recipes_v1', JSON.stringify(state.recipes));
+    try { localStorage.setItem('tees_lab_recipes_v1', JSON.stringify(state.recipes)); } catch (_) { showToast('Storage full: preset saved without cover'); state.recipes[0].cover = ''; try { localStorage.setItem('tees_lab_recipes_v1', JSON.stringify(state.recipes)); } catch (__) {} }
+    scheduleSaveLocalAppState();
+    closePresetSave();
     renderSavedRecipesList();
     syncPickerActiveUI();
-    showToast(`💾 Saved combo "${name}"`);
+    showToast(`💾 Saved preset "${name}"`);
   });
 
   // Bottom Sheets (Samples & Contact Sheet)
@@ -22609,7 +22736,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261206-2233';
+  const APP_BUILD = '20261207-0604';
   async function checkLiveBuildUpdate() {
     try {
       const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
