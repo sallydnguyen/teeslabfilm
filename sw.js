@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teelabfilm-shell-v49';
+const CACHE_NAME = 'teelabfilm-shell-v50';
 const CORE_FILES = [
   './', './index.html', './about.html', './vietqr.html', './manifest.json', './logo.jpg', './version.json',
   './assets/vietqr-timo.jpg',
