@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-const CACHE_NAME = 'teelabfilm-shell-v61';
-=======
-const CACHE_NAME = 'teelabfilm-shell-v58';
->>>>>>> parent of 44db65f (Settings: manual portrait viewfinder rotation override (Auto/0/90/180/-90))
+const CACHE_NAME = 'teelabfilm-shell-v62';
 const CORE_FILES = [
   './', './index.html', './about.html', './vietqr.html', './manifest.json', './logo.jpg', './version.json',
   './assets/vietqr-timo.jpg',
