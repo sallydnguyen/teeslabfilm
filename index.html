@@ -8641,6 +8641,10 @@
               <span id="settingsUpdateLabel">🔄 Kiểm tra cập nhật / tải bản mới</span>
               <span>›</span>
             </button>
+            <a class="settings-link-row" id="btnSettingsContact" href="https://t.me/sallydnguyen" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;">
+              <span id="settingsContactLabel">💬 Liên hệ hỗ trợ (Telegram)</span>
+              <span>›</span>
+            </a>
             <div class="settings-lang-note" id="settingsVersionLine" style="opacity:.75;font-family:var(--mono);padding:2px 4px;"></div>
           </div>
         </div>
@@ -23200,7 +23204,7 @@
   } catch (ignored) {}
 
   // Bootstrap
-  const APP_BUILD = '20261211-1932';
+  const APP_BUILD = '20261211-1938';
   window.__tlShowVersion = async function () {
     const el = document.getElementById('settingsVersionLine');
     if (!el) return;
@@ -23931,6 +23935,7 @@
       timerLabel: 'Hẹn giờ chụp',
       modeLabel: 'Chế độ mặc định',
       updateLabel: '🔄 Kiểm tra cập nhật / tải bản mới',
+      contactLabel: '💬 Liên hệ hỗ trợ (Telegram)',
       updUpToDate: '✅ Đã là bản mới nhất',
       updUpdating: '⬇️ Đang tải bản mới…',
       verPrefix: 'Phiên bản',
@@ -23974,6 +23979,7 @@
       timerLabel: 'Self-timer',
       modeLabel: 'Default mode',
       updateLabel: '🔄 Check for updates / reload latest',
+      contactLabel: '💬 Contact support (Telegram)',
       updUpToDate: '✅ You are on the latest version',
       updUpdating: '⬇️ Downloading the new version…',
       verPrefix: 'Version',
@@ -24037,6 +24043,7 @@
     setText('settingsTimerLabel', t.timerLabel);
     setText('settingsModeLabel', t.modeLabel);
     setText('settingsUpdateLabel', t.updateLabel);
+    setText('settingsContactLabel', t.contactLabel);
     window.__tlUpdI18n = t;
     try { window.__tlShowVersion && window.__tlShowVersion(); } catch (_) {}
     setText('settingsInfoTitle', t.infoTitle);
